@@ -15,7 +15,22 @@
 
 移行先に kaikei-san をインストールし、`.env`（Docker Compose）または `/etc/kaikei-san/kaikei-san.env`（ホスト版）を設定します。移行先のバージョンを移行元と揃えてください。
 
-リポジトリのクローン先で `scripts/backup.sh` を実行します。ホスト版ではインストーラが配置した `/opt/kaikei-san/scripts/backup.sh` も使えます。Docker Compose 版で復元する場合は、`docker-compose.yaml` のあるリポジトリ内で実行してください。
+Docker Compose 版では、`docker-compose.yaml` のあるリポジトリ内で `scripts/backup.sh` を実行します。ホスト版のインストーラは `/opt/kaikei-san` にソースを取得しますが、インストール後の構成によっては `scripts/backup.sh` が存在しません（`src/`、`requirements.txt`、`venv/` だけの構成など）。その場合は、インストール済みコミットと同じ版のスクリプトを `/tmp/backup.sh` へ取得し、そこから実行してください。
+
+Alpine の LXD コンテナでは、まず導入コミットを確認します。
+
+```sh
+kaikei-san-ctl status
+```
+
+表示されたコミット ID を URL の `<コミットID>` に入れて取得します。
+
+```sh
+wget -O /tmp/backup.sh https://raw.githubusercontent.com/nllacc/kaikei-san/<コミットID>/scripts/backup.sh
+chmod 700 /tmp/backup.sh
+```
+
+`backup.sh` は `/opt/kaikei-san/venv/bin/python` を使ってホスト版の DB を操作します。実行時のカレントディレクトリは `/opt/kaikei-san` にしてください。ホスト版の既定 DB パスは `/var/lib/kaikei-san/kaikei.db` です。
 
 以下の例ではバックアップファイルを `kaikei-migration.db` とします。実際のパスに置き換えてください。パスに空白を含めないでください。
 
@@ -27,7 +42,7 @@ LXD コンテナ内で root として実行します。
 
 ```sh
 cd /opt/kaikei-san
-sh scripts/backup.sh backup /tmp/kaikei-migration.db --mode native
+sh /tmp/backup.sh backup /tmp/kaikei-migration.db --mode native
 ```
 
 バックアップファイルを LXD ホストへコピーします。
@@ -81,7 +96,7 @@ docker-compose stop kaikeisan
 
 ```sh
 lxc file push ./kaikei-migration.db <コンテナ名>/tmp/kaikei-migration.db
-lxc exec <コンテナ名> -- sh -c 'cd /opt/kaikei-san && sh scripts/backup.sh restore /tmp/kaikei-migration.db --mode native'
+lxc exec <コンテナ名> -- sh -c 'cd /opt/kaikei-san && sh /tmp/backup.sh restore /tmp/kaikei-migration.db --mode native'
 ```
 
 ホスト版の復元は root 権限が必要です。`lxc exec` は既定で root ですが、異なるユーザーを指定する場合は root で実行してください。スクリプトがサービスを一時停止して復元し、復元前に稼働していた場合は再起動します。

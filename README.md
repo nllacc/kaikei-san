@@ -149,7 +149,7 @@ sh scripts/backup.sh restore /path/to/kaikei.db
 - 復元前に、現在のDBがカレントディレクトリへ `kaikei-pre-restore-日時.db` として自動退避されます。
 - 復元時は入力ファイルの整合性（`integrity_check` と `transactions` テーブルの有無）を検証します。確認プロンプトは `--yes` で省略できます。
 - docker 構成では `docker-compose.yaml` のあるリポジトリ内で実行してください（`COMPOSE_FILE` で別ファイルも指定可）。
-- ホスト版では root で実行してください。スクリプトは導入先の `/opt/kaikei-san/scripts/backup.sh` にあります。
+- ホスト版では root で実行してください。インストーラが作る最小構成にはスクリプトが含まれない場合があります。LXD / Docker Compose 間の移行での取得方法は[移行ガイド](docs/backup-migration.md)を参照してください。
 
 ## 開発
 
