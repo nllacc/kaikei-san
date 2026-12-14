@@ -135,6 +135,8 @@ docker-compose 構成と LXC / VM（ホスト版）構成のどちらでも同�
 （両方が存在する場合は `--mode docker` または `--mode native` で指定してください）。
 稼働中でも整合性のあるバックアップを取得できます。
 
+LXD コンテナと Docker Compose 環境の間でデータベースを移行する手順は[移行ガイド](docs/backup-migration.md)を参照してください。
+
 ```sh
 # バックアップ（出力先省略時は ./kaikei-日時.db）
 sh scripts/backup.sh backup
